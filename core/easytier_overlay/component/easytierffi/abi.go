@@ -1,4 +1,6 @@
-// Package easytierffi binds libeasytier_ffi through purego (no cgo).
+//go:build !android || cgo
+
+// Package easytierffi binds libeasytier_ffi through purego.
 //
 // The data-plane ABI is the current session + submit/wait/take surface
 // (EasyTier ffi-dataplane). C passes the 20-byte DataPlaneSocketAddr by

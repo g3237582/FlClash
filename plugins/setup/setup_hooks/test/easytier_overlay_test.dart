@@ -21,6 +21,10 @@ void main() {
 
     final dest = Directory(p.join(root.path, 'core', 'Clash.Meta'))
       ..createSync(recursive: true);
+    File(p.join(dest.path, 'go.mod')).writeAsStringSync(
+      'module example\n\nrequire (\n\tgithub.com/dlclark/regexp2 v1.12.0\n)\n',
+    );
+    File(p.join(dest.path, 'go.sum')).writeAsStringSync('');
     applyEasyTierOverlay(rootDir: root.path, coreDir: 'core');
 
     final copied = File(
@@ -28,6 +32,10 @@ void main() {
     );
     expect(copied.readAsStringSync(), 'package outbound\n');
     expect(File(p.join(dest.path, 'SOURCE.txt')).existsSync(), isFalse);
+    expect(
+      File(p.join(dest.path, 'go.mod')).readAsStringSync(),
+      contains('github.com/ebitengine/purego v0.8.4'),
+    );
   });
 
   test('applyEasyTierOverlay is a no-op without an overlay directory', () {

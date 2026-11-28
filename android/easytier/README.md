@@ -7,30 +7,32 @@ single place overwrite scripts should point `ffi-library` at.
 ## What is wired
 
 The embedded mihomo tree is `core/Clash.Meta`, a git submodule of
-`chen08209/Clash.Meta` (`FlClash`, pin `70f0570`). The FlClash wrapper
-(`core/*.go`) needs that tree's `AllProxies` / `ProvidersSnapshot` patches.
+`chen08209/Clash.Meta` (`FlClash`, pin `fea29264`, FlClash v0.9.5). Upstream
+already builds `type: easytier` with easytier-go. This fork keeps that path.
 
-The EasyTier-capable branch
+The FFI data plane from
 https://github.com/g3237582/mihomo/tree/cursor/easytier-outbound-d1fd
-([PR #1](https://github.com/g3237582/mihomo/pull/1), smoke-tested on
-glq-mesh) is MetaCubeX Alpha and does not include those FlClash APIs. This
-fork therefore keeps the Clash.Meta pin and applies
-`core/easytier_overlay/` (FFI outbound from that branch) during Core build
-and `go test`:
+([PR #1](https://github.com/g3237582/mihomo/pull/1)) is applied from
+`core/easytier_overlay/` only when a proxy sets `ffi-library`. The overlay
+patches the native outbound instead of replacing `go.mod`, the parser, or
+the easytier TOML package. Tailscale and Android interface fallbacks are
+still full-file copies of files that did not move between `70f0570` and
+`fea29264`.
+
+Apply it by hand with:
 
 ```bash
 git submodule update --init --recursive
 tool/apply_easytier_overlay.sh
 ```
 
-The setup hook (`plugins/setup/setup_hooks`) applies the same overlay
-before it compiles `libclash.so` / `FlClashCore`. Tailscale parsing is
-unchanged. This environment cannot push a FlClash+EasyTier branch to
-`g3237582/mihomo`, so the overlay lives in this repository.
+The desktop Go hook and the Android `:core` Gradle task run that script
+before compiling the core.
 
-Primary path: `ffi-library` + `instance-name` + exactly one of `config` /
-`config-file`, `udp: true`. Mihomo forces `[flags] no_tun = true` and
-`bind_device = false`. WireGuard Portal is fallback only.
+Primary path for the FFI mesh: `ffi-library` + `instance-name` + exactly one
+of `config` / `config-file`, `udp: true`. Mihomo forces `[flags] no_tun = true`
+and `bind_device = false`. A proxy without `ffi-library` uses upstream
+easytier-go. WireGuard Portal is fallback only.
 
 ## Install FlClash
 
@@ -53,10 +55,11 @@ Primary path: `ffi-library` + `instance-name` + exactly one of `config` /
    AGP packages that directory through the `:core` extra `jniLibs` source
    set. Do not commit a real `.so` unless you built it yourself.
 
-3. Build the APK (needs Android SDK + NDK; Flutter runs the Go Core hook):
+3. Build the APK (needs Android SDK + NDK). Gradle applies the overlay
+   before it builds the core:
 
    ```bash
-   dart setup.dart android
+   dart run tool/package.dart android
    ```
 
    Or, after `flutter pub get`:

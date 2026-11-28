@@ -1,3 +1,5 @@
+//go:build !android || cgo
+
 package easytierffi
 
 import (
@@ -14,31 +16,31 @@ import (
 type Native struct {
 	lib uintptr
 
-	runNetworkInstance     func(*byte) int32
-	retainNetworkInstance  func(**byte, uintptr) int32
-	deleteNetworkInstance  func(**byte, uintptr) int32
-	getErrorMsg            func(**byte)
-	freeString             func(*byte)
-	sessionOpen            func(*byte, *uint64) int32
-	sessionClose           func(uint64) int32
-	tcpConnectSubmitSym    uintptr
-	tcpConnectTake         func(uint64, uint64, *uint64, *SocketAddr, *SocketAddr) int32
-	tcpReadSubmit          func(uint64, uint64, uint32, *uint64) int32
-	tcpReadTake            func(uint64, uint64, *byte, uint32, *uint32, *bool) int32
-	tcpWriteSubmit         func(uint64, uint64, *byte, uint32, *uint64) int32
-	tcpWriteTake           func(uint64, uint64, *uint32) int32
-	udpBindSubmit          func(uint64, uint16, uint64, *uint64) int32
-	udpBindTake            func(uint64, uint64, *uint64, *SocketAddr) int32
-	udpSendSubmitSym       uintptr
-	udpSendTake            func(uint64, uint64, *uint32) int32
-	udpReceiveSubmit       func(uint64, uint64, uint32, *uint64) int32
-	udpReceiveTake         func(uint64, uint64, *byte, uint32, *uint32, *SocketAddr, *bool) int32
-	completionWait         func(uint64, uint64) int32
-	completionDrain        func(uint64, *Completion, uint32) int32
-	operationCancel        func(uint64, uint64) int32
-	operationFree          func(uint64, uint64) int32
-	resourceClose          func(uint64, uint64) int32
-	resourceDeadlineSet    func(uint64, uint64, uint32, uint64) int32
+	runNetworkInstance    func(*byte) int32
+	retainNetworkInstance func(**byte, uintptr) int32
+	deleteNetworkInstance func(**byte, uintptr) int32
+	getErrorMsg           func(**byte)
+	freeString            func(*byte)
+	sessionOpen           func(*byte, *uint64) int32
+	sessionClose          func(uint64) int32
+	tcpConnectSubmitSym   uintptr
+	tcpConnectTake        func(uint64, uint64, *uint64, *SocketAddr, *SocketAddr) int32
+	tcpReadSubmit         func(uint64, uint64, uint32, *uint64) int32
+	tcpReadTake           func(uint64, uint64, *byte, uint32, *uint32, *bool) int32
+	tcpWriteSubmit        func(uint64, uint64, *byte, uint32, *uint64) int32
+	tcpWriteTake          func(uint64, uint64, *uint32) int32
+	udpBindSubmit         func(uint64, uint16, uint64, *uint64) int32
+	udpBindTake           func(uint64, uint64, *uint64, *SocketAddr) int32
+	udpSendSubmitSym      uintptr
+	udpSendTake           func(uint64, uint64, *uint32) int32
+	udpReceiveSubmit      func(uint64, uint64, uint32, *uint64) int32
+	udpReceiveTake        func(uint64, uint64, *byte, uint32, *uint32, *SocketAddr, *bool) int32
+	completionWait        func(uint64, uint64) int32
+	completionDrain       func(uint64, *Completion, uint32) int32
+	operationCancel       func(uint64, uint64) int32
+	operationFree         func(uint64, uint64) int32
+	resourceClose         func(uint64, uint64) int32
+	resourceDeadlineSet   func(uint64, uint64, uint32, uint64) int32
 }
 
 // Open loads libeasytier_ffi from path. The library must be built with

@@ -1,0 +1,75 @@
+--- a/adapter/outbound/easytier.go
++++ b/adapter/outbound/easytier.go
+@@ -15,6 +15,7 @@
+ 	"time"
+ 
+ 	"github.com/metacubex/mihomo/component/easytier"
++	"github.com/metacubex/mihomo/component/easytierffi"
+ 	"github.com/metacubex/mihomo/component/resolver"
+ 	C "github.com/metacubex/mihomo/constant"
+ 	"github.com/metacubex/mihomo/dns"
+@@ -51,6 +52,12 @@
+ 	host       *corehost.Host
+ 	instance   *corehost.Instance
+ 	unregister func()
++	ffiLibPath string
++	ffi        *easytierffi.Native
++	ffiSession *easytierffi.Session
++	startedFFI bool
++	startOnce  sync.Once
++	startErr   error
+ }
+ 
+ type EasyTierOption struct {
+@@ -86,6 +93,9 @@
+ 	SecureMode          *bool    `proxy:"secure-mode,omitempty"`
+ 	LocalPrivateKey     string   `proxy:"local-private-key,omitempty"`
+ 	LocalPublicKey      string   `proxy:"local-public-key,omitempty"`
++	FFILibrary          string   `proxy:"ffi-library,omitempty"`
++	Config              string   `proxy:"config,omitempty"`
++	ConfigFile          string   `proxy:"config-file,omitempty"`
+ }
+ 
+ func (o EasyTierOption) structuredConfig() easytier.Config {
+@@ -126,6 +136,11 @@
+ }
+ 
+ func NewEasyTier(option EasyTierOption) (*EasyTier, error) {
++	// ffi-library selects the Android FFI data plane. Other configs keep the
++	// embedded easytier-go outbound.
++	if strings.TrimSpace(option.FFILibrary) != "" {
++		return newEasyTierFFI(option)
++	}
+ 	configTOML, err := option.structuredConfig().RenderTOML()
+ 	if err != nil {
+ 		return nil, err
+@@ -442,6 +457,9 @@
+ }
+ 
+ func (e *EasyTier) DialContext(ctx context.Context, metadata *C.Metadata) (_ C.Conn, err error) {
++	if e.ffiLibPath != "" {
++		return e.dialFFI(ctx, metadata)
++	}
+ 	if err = e.ensureStarted(ctx); err != nil {
+ 		return nil, err
+ 	}
+@@ -469,6 +487,9 @@
+ }
+ 
+ func (e *EasyTier) ListenPacketContext(ctx context.Context, metadata *C.Metadata) (_ C.PacketConn, err error) {
++	if e.ffiLibPath != "" {
++		return e.listenFFI(ctx, metadata)
++	}
+ 	if err = e.ensureStarted(ctx); err != nil {
+ 		return nil, err
+ 	}
+@@ -515,6 +536,9 @@
+ }
+ 
+ func (e *EasyTier) Close() error {
++	if e.ffiLibPath != "" {
++		return e.closeFFI()
++	}
+ 	e.cancel()
+ 	if e.unregister != nil {
+ 		e.unregister()
