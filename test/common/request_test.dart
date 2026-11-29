@@ -245,6 +245,19 @@ void main() {
     const api = 'api.github.com/repos/$repository/releases';
     const feed = 'github.com/$repository/releases.atom';
 
+    test('asks this fork for releases', () {
+      expect(repository, 'g3237582/FlClash');
+      expect(api, 'api.github.com/repos/g3237582/FlClash/releases');
+      expect(
+        releaseAssetUri('v1.2.3', 'FlClash-1.2.3-android-arm64.apk'),
+        Uri.https(
+          'github.com',
+          '/g3237582/FlClash/releases/download/v1.2.3/'
+          'FlClash-1.2.3-android-arm64.apk',
+        ),
+      );
+    });
+
     test('stable reads only the latest release', () async {
       final request = requestAnswering({
         '$api/latest': () => json({'tag_name': 'v1.2.0'}),
