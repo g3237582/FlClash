@@ -1,19 +1,29 @@
 EasyTier FFI overlay for core/Clash.Meta, plus Tailscale Android hardenings.
 
-Base: chen08209/Clash.Meta @ 70f0570405c3c2c47bb113b88db95006d239b346 (FlClash)
-Source: https://github.com/g3237582/mihomo/tree/cursor/easytier-outbound-d1fd
-PR: https://github.com/g3237582/mihomo/pull/1
+Base Clash.Meta pin: fea29264f541cba170bb8b7dda84697aa1dbcc3b
+(FlClash v0.9.5). The previous pin was 70f0570405c3c2c47bb113b88db95006d239b346.
 
-Also overlays:
-- adapter/outbound/tailscale.go (wait until IPN Running or TailscaleIPs, empty
-  bind check, panic recover)
+Upstream now ships type:easytier on easytier-go. This overlay does not replace
+that outbound, parser, module file, or the easytier TOML package. patches/
+adds ffi-library, config, and config-file. NewEasyTier uses the FFI data plane
+only when ffi-library is set. purego v0.8.4 is inserted into the submodule
+go.mod when the overlay is applied.
+
+Full-file copies, because those files were unchanged between the two pins:
+- adapter/outbound/tailscale.go (wait until IPN Running or TailscaleIPs,
+  empty bind check, panic recover)
 - adapter/outbound/tailscale_harden.go
 - component/iface/anet/anet.go (IsForceAnet always true on Android)
 - component/iface/anet/anet_fallback.go (netlink preferred, stdlib fallback)
 - component/iface/anet/interface_android.go (FORCE_ANET is preference, not sole path)
 
-Android libclash.so additionally sets FORCE_ANET=1 in core/lib.go as the
-preferred interface source. Clash.Meta/main.go DefaultResolver os.Exit is not
-linked on Android.
+Android libclash.so sets FORCE_ANET=1 from core/lib.go. Clash.Meta/main.go
+DefaultResolver os.Exit is not linked on Android.
 
-Applied by tool/apply_easytier_overlay.sh and by the setup Go hook.
+Applied by tool/apply_easytier_overlay.sh, the setup Go hook, and the Android
+:core Gradle task. A raw swap onto an older EasyTier branch would drop the
+FlClash AllProxies APIs and the easytier-go outbound.
+
+purego's Android loader needs cgo. component/easytierffi keeps the real
+binding on `!android || cgo` (gomobile) and a failing Open on
+`android && !cgo`, so the CGO_ENABLED=0 Android vet still builds.

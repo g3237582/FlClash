@@ -1,3 +1,5 @@
+//go:build !android || cgo
+
 package easytierffi
 
 import (
@@ -10,9 +12,9 @@ import (
 )
 
 const (
-	defaultTimeout   = 30 * time.Second
-	waitSliceMS      = 50
-	maxDrainPerWait  = 32
+	defaultTimeout  = 30 * time.Second
+	waitSliceMS     = 50
+	maxDrainPerWait = 32
 )
 
 var (
@@ -23,14 +25,14 @@ var (
 // Session is one native data-plane session. EasyTier allows only one open
 // session per instance, so all TCP/UDP handles for that instance share it.
 type Session struct {
-	n      *Native
-	id     uint64
-	mu     sync.Mutex
+	n       *Native
+	id      uint64
+	mu      sync.Mutex
 	waiters map[uint64]chan Completion
 	pending map[uint64]Completion
-	stop   chan struct{}
-	done   chan struct{}
-	closed bool
+	stop    chan struct{}
+	done    chan struct{}
+	closed  bool
 }
 
 func newSession(n *Native, id uint64) *Session {

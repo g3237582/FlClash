@@ -236,7 +236,7 @@ func (e *EasyTier) dialFFI(ctx context.Context, metadata *C.Metadata) (C.Conn, e
 	if err := e.startFFI(); err != nil {
 		return nil, err
 	}
-	if err := e.ResolveUDP(ctx, metadata); err != nil {
+	if err := e.Base.ResolveUDP(ctx, metadata); err != nil {
 		return nil, err
 	}
 	if e.ffiSession == nil {
@@ -256,7 +256,7 @@ func (e *EasyTier) listenFFI(ctx context.Context, metadata *C.Metadata) (C.Packe
 	if err := e.startFFI(); err != nil {
 		return nil, err
 	}
-	if err := e.ResolveUDP(ctx, metadata); err != nil {
+	if err := e.Base.ResolveUDP(ctx, metadata); err != nil {
 		return nil, err
 	}
 	if e.ffiSession == nil {

@@ -1,4 +1,4 @@
-package main
+package core
 
 import (
 	"testing"
@@ -25,15 +25,32 @@ func TestParseEasyTierFFIOutbound(t *testing.T) {
 	}
 }
 
-func TestParseEasyTierRequiresFFILibrary(t *testing.T) {
+func TestParseEasyTierNativeOutbound(t *testing.T) {
+	constant.SetHomeDir(t.TempDir())
+	proxy, err := adapter.ParseProxy(map[string]any{
+		"name":           "easytier",
+		"type":           "easytier",
+		"network-name":   "mesh",
+		"network-secret": "secret",
+		"peers":          []any{"tcp://203.0.113.10:11010"},
+		"udp":            true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if proxy.Type().String() != "EasyTier" {
+		t.Fatalf("type = %s", proxy.Type())
+	}
+}
+
+func TestParseEasyTierFFIRejectsIncomplete(t *testing.T) {
 	constant.SetHomeDir(t.TempDir())
 	_, err := adapter.ParseProxy(map[string]any{
-		"name":          "easytier",
-		"type":          "easytier",
-		"instance-name": "mihomo-easytier",
-		"config":        "instance_name = \"mihomo-easytier\"\n",
+		"name":        "easytier",
+		"type":        "easytier",
+		"ffi-library": "./libeasytier_ffi.so",
 	})
 	if err == nil {
-		t.Fatal("expected ffi-library to be required")
+		t.Fatal("expected ffi-library without instance-name and config to fail")
 	}
 }
